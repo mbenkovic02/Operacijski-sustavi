@@ -1,0 +1,392 @@
+Odgovorite na sljedeća pitanja:
+
+1. Odrediti podatke korisničkog računa s kojim ste se spojili na linux.etfos.hr: 
+
+korisničko ime: ____________
+
+oznaka polja za zaporku (najčešće znakovi 'x' ili '!'): ____________
+
+user identification (UID) number: ____________
+
+group membership (GID) number: ____________
+
+korisnički podaci: ____________
+
+putanja korisničkog (home) direktorija: ____________
+
+oznaka ljuske: ____________
+
+
+
+2. Pozicionirajte se u /proc direktorij. Proučite sadržaj direktorija i pronađite datoteku u kojoj se nalaze sljedeće informacije: 
+
+a. Koje particije čine datotečni sustav poslužitelja?
+
+b. Koliko vremena poslužitelj radi (uptime)?
+
+c. Koji procesor se nalazi u poslužitelju? Navedite ime modela, frekvenciju takta i broj jezgri.
+
+
+
+3. Korištenjem naučenih naredbi za jednostavno kretanje kroz datotečni sustav, odgovorite na sljedeća pitanja: 
+
+a. Na koji način možete odrediti direktorij u kojem se nalazite?
+
+b. Pokrenite naredbu cd bez dodatnih opcija i zaključite gdje vas je to odvelo. Ako se trenutno nalazimo u direktoriju /home/student50/dir1 i želimo otići u direktorij /home/student50, koji prečac možemo koristiti? 
+
+c. Koristeći relativnu putanju izlistati u dugom obliku sadržaj direktorija dir1. Navesti izlistane direktorije i izlistane datoteke. Koje su skrivene? 
+
+d. Pokrenite naredbu ls s opcijama –R, -r i –t i opišite dobiveni izlaz. Koju
+
+naredbu možemo koristiti za prikaz skrivenih datoteka?
+
+
+
+4. Korištenjem naučenih naredbi za jednostavan rad s datotekama, odgovorite na sljedeća pitanja:
+
+a. Pokrenite naredbu file za nekoliko različitih direktorija i datoteka i opišite dobiveni izlaz. 
+
+b. Pokrenite naredbu cat na različitim datotekama i direktorijima. Zatim pokušajte spojiti više datoteka u naredbi. Opišite dobivene izlaze.
+
+c. Kreirajte novu datoteku oblika <ime.prezime> u vašem home (cd ~) direktoriju. Preimenujte datoteku u oblik <prezime.ime>.
+
+d. Kreirajte novi direktorij u vašem home direktoriju. Možete li premjestiti vaš novi direktorij na razinu na kojoj je i /home direktorij? Kopirajte cijeli sadržaj iz direktorija dir1 u vaš novi direktorij. Izlistajte sadržaj novog direktorija sortiran po obrnutom abecednom redoslijedu. 
+
+
+
+5. Korištenjem naučenih naredbi za jednostavno pretraživanje rječnika, odgovorite na sljedeća pitanja:
+
+a. Proučiti naredbu passwd u prvoj i petoj sekciji. Koje područje upotrebe naredbe passwd opisuju pojedine sekcije?
+
+b. Izlistati sve naredbe koje u sebi sadržavaju pojam ssh. Koja su dva načina da se to učini? 
+
+c. Koje opcije ls naredbe omogućuju sortiranje ispisa sadržaja direktorija prema vremenu modifikacije datoteke te prema veličini datoteke?
+
+d. Pomoću naredbe man proučiti dodatne mogućnosti naredbi cp i mv te navesti barem 3 dodatne mogućnosti za svaku.
+
+
+1.zadatak
+
+
+
+student68@linux:/etc$ cat passwd | grep student68
+
+student68:x:6681:2000:Student68 FERIT,Kampus,2. godina,Preddiplomski sveucilisni studij:/home/stud/student68:/bin/bash
+
+
+
+
+
+Odrediti podatke korisničkog računa s kojim ste se spojili na linux.etfos.hr:
+
+korisničko ime: student68
+
+oznaka polja za zaporku (najčešće znakovi 'x' ili '!'): x
+
+user identification (UID) number: 6681
+
+group membership (GID) number: 2000
+
+korisnički podaci: Student68 FERIT,Kampus,2. godina,Preddiplomski sveucilisni studij
+
+putanja korisničkog (home) direktorija: /home/stud/student68
+
+oznaka ljuske: /bin/bash
+
+
+
+
+
+
+
+
+
+
+
+2.zadatak
+
+
+
+2.a
+
+student68@linux:/proc$ cat partitions
+
+major minor  #blocks  name
+
+
+
+   2        0          4 fd0
+
+  11        0    1048575 sr0
+
+   8        0   52428800 sda
+
+   8        1   50254848 sda1
+
+   8        2          1 sda2
+
+   8        5    2170880 sda5
+
+
+
+2.b
+
+student68@linux:/proc$ cat uptime
+
+9077121.46 9055346.33
+
+
+
+2.c
+
+student68@linux:/proc$ cat cpuinfo
+
+model name: Intel(R) Xeon(R) CPU E5-2403 0 @ 1.80GHz
+
+cpu MHz: 1795.613
+
+cpu cores: 1
+
+
+
+
+
+
+
+3.zadatak
+
+
+
+3.a
+
+Koristimo komandu pwd
+
+3.b
+
+Vratimo se u direktorij student68
+
+
+
+student68@linux:~$ cd
+
+student68@linux:~$ pwd
+
+/home/stud/student68
+
+
+
+
+
+Za povratak koristimo precac cd ..
+
+
+
+student68@linux:~$ cd dir1
+
+student68@linux:~/dir1$ pwd
+
+/home/stud/student68/dir1
+
+student68@linux:~/dir1$ cd ..
+
+student68@linux:~$ pwd
+
+/home/stud/student68
+
+
+
+3.c
+
+Skrivene su . , .. , file0.txt
+
+
+
+student68@linux:~/dir1$ ls -l
+
+total 16
+
+drwxr-xr-x 2 student68 stud 4096 Oct 19 12:54 dir11
+
+drwxr-xr-x 2 student68 stud 4096 Oct 21 08:56 dir111
+
+drwxr-xr-x 2 student68 stud 4096 Oct 19 12:54 dir12
+
+-rw-r--r-- 1 student68 stud    0 Oct 19 12:54 file1.txt
+
+-rw-r--r-- 1 student68 stud    0 Oct 21 08:48 jd.txt
+
+-rw-r--r-- 1 student68 stud 2819 Oct 21 08:58 linux.txt
+
+-rw-r--r-- 1 student68 stud    0 Oct 21 08:54 mato.txt
+
+student68@linux:~/dir1$ ls -a
+
+.  ..  dir11  dir111  dir12  .file0.txt  file1.txt  jd.txt  linux.txt  mato.txt
+
+
+
+3.d
+
+
+
+student68@linux:~/dir1$ ls -R
+
+.:
+
+dir11  dir111  dir12  file1.txt  jd.txt  linux.txt  mato.txt
+
+
+
+./dir11:
+
+file11.txt
+
+
+
+./dir111:
+
+file11.txt
+
+
+
+./dir12:
+
+
+
+student68@linux:~/dir1$ ls -r
+
+mato.txt  linux.txt  jd.txt  file1.txt  dir12  dir111  dir11
+
+
+
+student68@linux:~/dir1$ ls -t
+
+linux.txt  dir111  mato.txt  jd.txt  dir11  file1.txt  dir12
+
+
+
+
+
+Za prikaz skrivenih datoteka koristimo ls -a
+
+
+
+ls -R ispisuje sadrzaj direktorija i sadrzaj direktorija koji se nalaze u tom direktoriju
+
+ls -r ispisuje sve u direktoriju 
+
+ls -t ispisuje sve u direktoriju od najnovijeg do najstarijeg
+
+
+
+4.zadatak 
+
+
+
+4.a
+
+
+
+student68@linux:~$ file dir1
+
+dir1: directory
+
+student68@linux:~$ file c.txt
+
+c.txt: empty
+
+student68@linux:~$ file linux.txt
+
+linux.txt: ASCII text
+
+
+
+Koristi se za odredjivanje tipa datoteke
+
+Za text fileove kaze vrstu sadrzaja i ako je prazan empty
+
+Za direktorij kaze da je direktorij
+
+
+
+
+
+4.b
+
+
+
+student68@linux:~$ cat b.txt
+
+student68@linux:~$ cat dir1
+
+cat: dir1: Is a directory
+
+student68@linux:~$ cat linux.txt
+
+Linux is an operating system that was initially created as a hobby by a
+
+young student, Linus Torvalds, at the University of Helsinki in Finland.
+
+Linus had an interest in Minix, a small UNIX system, and decided to
+
+develop a system that exceeded the Minix standards. He began his work in
+
+1991 when he released version 0.02 and worked steadily until 1994 when
+
+version 1.0 of the Linux Kernel was released. The kernel, at the heart
+
+
+
+Za direktorij nam kaze da je direktorij
+
+Za txt files ispise njihov sadrzaj a ako je txt file prazan ne ispise nista
+
+
+
+4.c
+
+
+
+
+
+student68@linux:~$ pwd
+
+/home/stud/student68
+
+student68@linux:~$ touch mato.benkovic
+
+student68@linux:~$ ls
+
+a1.txt  beskonacni_program  b.txt  datoteka1.txt  dir1  dva   head_tail  linux1.txt  mato.benkovic
+
+a.txt   brojke.txt          c.txt  datoteka2.txt  dir2  file  jedan      linux.txt   test.txt
+
+student68@linux:~$ mv mato.benkovic benkovic.mato
+
+student68@linux:~$ ls
+
+a1.txt  benkovic.mato       brojke.txt  c.txt          datoteka2.txt  dir2  file       jedan       linux.txt
+
+a.txt   beskonacni_program  b.txt       datoteka1.txt  dir1           dva   head_tail  linux1.txt  test.txt
+
+
+
+4.d
+
+
+
+student68@linux:~$ ls
+
+a1.txt         beskonacni_program  c.txt          dir1  file       linux1.txt  test.txt
+
+a.txt          brojke.txt          datoteka1.txt  dir2  head_tail  linux.txt
+
+benkovic.mato  b.txt               datoteka2.txt  dva   jedan      novidir
+
+student68@linux:~$ mv novidir /home
+
+mv: cannot move ‘novidir’ to ‘/home/novidir’: Permission denied
+
+
+
+ne moze se premjestiti 

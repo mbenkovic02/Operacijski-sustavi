@@ -1,0 +1,328 @@
+Pristupiti poslužitelju linux.etfos.hr pomoću Putty SSH klijenta. Sljedeće zadatke riješite koristeći uređivač teksta nano, sintaksu programskog jezika C i Bash ljusku operacijskog sustava Linux. Za kompajliranje programa napisanih u C jeziku koristite GCC kompajler koji je već instaliran na poslužitelju. Kod kompajliranja ne zaboravite dodati opciju -lpthread. Za svaki zadatak kopirajte programski kod, naredbe ljuske i dobiveni izlaz u Zadaću. Ako je potrebno, napišite dodatno pojašnjenje Vašeg rješenja.
+
+1. Na dnu je dan primjer višenitnog programa implementiranog u programskom jeziku C, u kojem jedna nit izvodi funkciju firstFunction, a druga nit funkciju secondFunction. Prva funkcija povećava vrijednost varijable1, a smanjuje vrijednost varijable2, dok druga nit radi obrnuto. Ukoliko vrijednost varijable1 postane veća od vrijednosti varijable2, može se izvoditi samo druga nit. Također, ako vrijednost varijable2 postane veća od vrijednosti varijable1, može se izvoditi samo prva nit. Vaš zadatak je dovršiti programski kod tako da omogućite sinkronizaciju među nitima koristeći mutekse i uvjetne varijable iz biblioteke pthreads. Kopirajte programski kod i objasnite svoje rješenje. Kod kompajliranja dodajte opciju -lm zbog matematičke biblioteke.
+
+2. U programskom kodu iz zadatka 1 zamijenite sinkronizaciju pomoću muteksa i uvjetnih varijabli sa sinkronizacijom pomoću semafora.
+
+3. Zadan je sustav sa 4 resursa čiji je broj instanci definiran vektorom E = [6 5 8 7]. Pretpostavimo da je u memoriji u nekom trenutku 4 procesa (A, B, C, D) sa sljedećom tablicom alociranih resursa C te tablicom potrebnih resursa R. 𝐂 = ( 𝐴 1 1 1 1 𝐵 2 0 1 3 𝐶 2 3 4 1 𝐷 0 0 2 0 ) 𝐑 = ( 𝐴 1 0 0 2 𝐵 2 1 1 2 𝐶 3 2 3 5 𝐷 2 2 2 2 ) Potrebno je provjeriti mogu li se procesi izvršiti (je li sustav rješiv) ili će doći do zastoja. Koristite Bankarev algoritam. Zadatke riješite ručno, a korake rješenja skicirajte i opišite u zadaći na Loomenu.
+
+
+
+
+Zadatak 1 
+
+
+
+
+
+#include <stdio.h>
+
+#include <pthread.h>
+
+#include <math.h>
+
+ 
+
+float variable1=9;
+
+float variable2 = 7;
+
+ 
+
+pthread_mutex_t mutex;
+
+pthread_cond_t condfirst, condsecond;
+
+ 
+
+void *firstFunction() {
+
+     while(1){
+
+         pthread_mutex_lock(&mutex);
+
+         while(variable1 > variable2){
+
+            pthread_cond_wait(&condfirst, &mutex);
+
+         }
+
+         while (variable2>=variable1){
+
+            variable1++;
+
+            variable2--;
+
+            printf("Thread1: %.2f %.2f\n", variable1, variable2);
+
+         }
+
+            pthread_cond_signal(&condsecond);
+
+            pthread_mutex_unlock(&mutex);
+
+ 
+
+        //Radi samo ako je variable2>=variable1
+
+        //Obavijesti drugu nit ako je variable1>=variable2
+
+ }
+
+    pthread_exit(0);
+
+}
+
+ 
+
+void *secondFunction() {
+
+    while(1){
+
+        pthread_mutex_lock(&mutex);
+
+        while(variable1 < variable2){
+
+            pthread_cond_wait(&condsecond, &mutex);
+
+        }
+
+ 
+
+        while(variable1>=variable2){
+
+            variable1--;
+
+            variable2++;
+
+            printf("Thread2: %.2f %.2f\n", variable1, variable2); 
+
+        }
+
+        pthread_cond_signal(&condfirst);
+
+        pthread_mutex_unlock(&mutex);
+
+        //Radi samo ako je variable1>=variable2
+
+ 
+
+        //Obavijesti prvu nit ako je variable2>=variable1
+
+}
+
+    pthread_exit(0);
+
+}
+
+ 
+
+int main(void) {
+
+    pthread_t thread1, thread2;
+
+    pthread_create(&thread1, NULL, firstFunction, NULL);
+
+    pthread_create(&thread2, NULL, secondFunction, NULL);
+
+    pthread_join(thread1, NULL);
+
+    pthread_join(thread2, NULL);
+
+    return 0;
+
+}
+
+
+
+Zadatak 2
+
+
+
+#include <stdio.h>
+
+#include <pthread.h>
+
+#include <math.h>
+
+#include <semaphore.h>
+
+ 
+
+sem_t mutex;
+
+ 
+
+float variable1=9;
+
+float variable2 = 7;
+
+ 
+
+void *firstFunction() {
+
+    while(1){
+
+        sem_wait(&mutex);
+
+        while(variable2>=variable1){
+
+            variable1++;
+
+            variable2--;
+
+            printf("Thread1: %.2f %.2f\n", variable1, variable2);
+
+        }
+
+    //Radi samo ako je variable2>=variable1
+
+    //Obavijesti drugu nit ako je variable1>=variable2
+
+        sem_post(&mutex);
+
+    }
+
+    pthread_exit(0);
+
+}
+
+ 
+
+void *secondFunction() {
+
+    while(1){
+
+        sem_wait(&mutex);
+
+        //Radi samo ako je variable1>=variable2
+
+        while(variable1>=variable2){
+
+        variable1--;
+
+        variable2++;
+
+        printf("Thread2: %.2f %.2f\n", variable1, variable2);
+
+        }
+
+        //Obavijesti prvu nit ako je variable2>=variable1
+
+        sem_post(&mutex);
+
+    }
+
+    pthread_exit(0);
+
+}
+
+ 
+
+int main(void) {
+
+    sem_init(&mutex, 1, 1);
+
+ 
+
+    pthread_t thread1, thread2;
+
+    pthread_create(&thread1, NULL, firstFunction, NULL);
+
+    pthread_create(&thread2, NULL, secondFunction, NULL);
+
+    pthread_join(thread1, NULL);
+
+    pthread_join(thread2, NULL);
+
+    return 0;
+
+}
+
+
+
+Zadatak 3
+
+
+
+   A 1 1 1 1            A 1 0 0 2 
+
+   B 2 0 1 3            B 2 1 1 2
+
+C= C 2 3 4 1       R=   C 3 2 3 5
+
+   D 0 0 2 0            D 2 2 2 2 
+
+
+
++
+
+________
+
+5485
+
+
+
+
+
+6587
+
+-5485
+
+______
+
+1102
+
+
+
+a=[1 1 0 2]
+
+
+
+
+
+1 1 0 2
+
++ 1 1 1 1
+
+_________
+
+2 2 1 3
+
+
+
+
+
+2 2 1 3
+
++
+
+2 0 1 3
+
+_________
+
+4 2 2 6
+
+
+
+
+
+4 2 2 6
+
++ 0 0 2 0
+
+________
+
+4 2 4 6
+
+
+
+4 2 4 6
+
++ 2 3 4 1
+
+________
+
+6 5 8 7
+
+rjesiv

@@ -1,0 +1,594 @@
+Pristupiti poslužitelju linux.etfos.hr pomoću Putty SSH klijenta. Sljedeće zadatke možete riješiti koristeći uređivač teksta nano, sintaksu programskog jezika C i Bash ljusku operacijskog sustava Linux. Za kompajliranje programa napisanih u C jeziku koristite GCC kompajler koji je već instaliran na poslužitelju. Kod kompajliranja ne zaboravite dodati opciju -lpthread. Za svaki zadatak kopirajte programski kod, naredbe ljuske i dobiveni izlaz u Zadaću. Ako je potrebno, napišite dodatno pojašnjenje Vašeg rješenja.
+
+1. Koristeći POSIX Threads biblioteku kreirajte program koji kreira i pokreće 3 neovisne niti: jednu nit za ispis najvećeg elementa polja, drugu za ispis najmanjeg elementa polja i treću za ispis cijelog polja. Polje inicijalizirajte kao globalnu varijablu.
+
+2. Koristeći biblioteku za upravljanje nitima po volji (POSIX Threads ili Win32 API) napravite program koji kreira i pokreće 2 niti: prva nit uvećava i ispisuje vrijednost neke globalne varijable za 5, dok druga nit smanjuje i ispisuje vrijednost te iste varijable za 3.
+
+3. Program iz zadataka 2 nadopunite tako da implementirate međusobno isključivanje dviju niti pomoću Dekkerova algoritma.
+
+4. Program iz zadataka 2 nadopunite tako da implementirate međusobno isključivanje dviju niti pomoću Petersonova algoritma.
+
+
+Zadatak 1
+
+
+
+#include <stdio.h>
+
+#include <stdlib.h>
+
+#include <unistd.h>  
+
+#include <pthread.h>
+
+ 
+
+int V[] = {1, 3, 5, 7, 9}; 
+
+ 
+
+void *findSmallest(void *ptr){
+
+    int min;
+
+    min = V[0];
+
+    for(int i = 0; i < 5; i++){
+
+        if(V[i] < min){
+
+            min = V[i];
+
+        }
+
+    }
+
+    printf("Najmanji: %d\n", min);
+
+    return NULL;
+
+}
+
+ 
+
+void *findLargest(void *ptr){
+
+    int max;
+
+    max = V[0];
+
+    for(int i = 0; i < 5; i++){
+
+        if(V[i] > max){
+
+            max = V[i];
+
+        }
+
+    }
+
+    printf("Najveći: %d\n", max);
+
+    return NULL;
+
+}
+
+ 
+
+void *aritmetic(void *ptr)
+
+{
+
+    float s = 0;
+
+    for(int i = 0; i < 5; i++){
+
+        s += V[i];
+
+    }
+
+    s = s/5;
+
+    printf("Aritmetička sredina: %f\n", s);
+
+    return NULL;
+
+}
+
+ 
+
+int main()
+
+{
+
+    pthread_t thread_1, thread_2, thread_3;
+
+    int ret1,ret2,ret3;
+
+ 
+
+    ret1 = pthread_create(&thread_1, NULL, findSmallest, NULL);
+
+    ret2 = pthread_create(&thread_2, NULL, findLargest, NULL);
+
+    ret3 = pthread_create(&thread_3, NULL, aritmetic, NULL);
+
+ 
+
+ 
+
+    pthread_join(thread_1, NULL);
+
+    pthread_join(thread_2, NULL);
+
+    pthread_join(thread_3, NULL);
+
+ 
+
+    printf("Thread 1 vraća: %d\n", ret1);
+
+    printf("Thread 2 vraća: %d\n", ret2);
+
+    printf("Thread 3 vraća: %d\n", ret3);
+
+    return 0;
+
+}
+
+
+
+
+
+
+
+Zadatak 2
+
+
+
+
+
+#include <stdio.h>
+
+#include <stdlib.h>
+
+#include <unistd.h>  
+
+#include <pthread.h>
+
+#include <math.h>
+
+ 
+
+float V[] = {1, 3, 5, 7, 9}; 
+
+ 
+
+void *Squared(void *ptr){
+
+    while(1){
+
+        for(int i = 0; i < 5; i++){
+
+            V[i] = V[i]*V[i];
+
+            printf("Squared of %d. member of array %f\n", i+1, V[i]);;
+
+        }
+
+ 
+
+ 
+
+        sleep(1);
+
+    }
+
+    return NULL;
+
+}
+
+ 
+
+void *SquaredRoot(void *ptr){
+
+    while(1){
+
+        for(int i = 0; i < 5; i++){
+
+            V[i] = sqrt(V[i]);
+
+        }
+
+        for(int i = 0; i < 5; i++){
+
+                printf("SquaredRoot of %d. member of array %f\n", i+1, V[i]);
+
+        }
+
+        sleep(1);
+
+    }
+
+    return NULL;
+
+ 
+
+}
+
+ 
+
+ 
+
+int main()
+
+{
+
+    pthread_t thread_1, thread_2;
+
+    int ret1, ret2;
+
+ 
+
+    ret1 = pthread_create(&thread_1, NULL, Squared, NULL);
+
+    ret2 = pthread_create(&thread_2, NULL, SquaredRoot, NULL);
+
+ 
+
+ 
+
+    pthread_join(thread_1, NULL);
+
+    pthread_join(thread_2, NULL);
+
+ 
+
+    printf("Thread 1 vraća: %d\n", ret1);
+
+    printf("Thread 2 vraća: %d\n", ret2);
+
+    return 0;
+
+}
+
+
+
+
+
+
+
+Zadatak 3
+
+
+
+#include <stdio.h>
+
+#include <stdlib.h>
+
+#include <unistd.h>  
+
+#include <pthread.h>
+
+#include <math.h>
+
+ 
+
+float V[] = {1, 3, 5, 7, 9}; 
+
+ 
+
+int flags[2];
+
+int turn;
+
+ 
+
+void leave_critical_section(int i) 
+
+{
+
+	flags[i] = 0;
+
+	turn = 1 - i;
+
+ 
+
+}
+
+ 
+
+void enter_critical_section(int i)
+
+{ 
+
+	int j;
+
+	j = 1 - i;
+
+	flags[i] = 1;
+
+	while (flags[j] != 0)	
+
+	{
+
+		if (turn == j) 
+
+		{
+
+			flags[i] = 0;
+
+			while (turn == j);
+
+			flags[i] = 1;
+
+		}
+
+	}
+
+	leave_critical_section(i);
+
+}
+
+ 
+
+void *Squared(void *ptr){
+
+ 
+
+    while(1){
+
+        enter_critical_section(0);
+
+        for(int i = 0; i < 5; i++){
+
+            V[i] = V[i]*V[i];
+
+        }
+
+        for(int i = 0; i < 5; i++){
+
+            printf("Squared of %d member of array %f\n", i+1, V[i]);;
+
+        }
+
+        printf("\n");
+
+        leave_critical_section(0);
+
+        sleep(1);
+
+    }
+
+    return NULL;
+
+}
+
+ 
+
+void *SquaredRoot(void *ptr){
+
+ 
+
+ 
+
+    while(1){
+
+        enter_critical_section(1);
+
+        for(int i = 0; i < 5; i++){
+
+            V[i] = sqrt(V[i]);
+
+        }
+
+        for(int i = 0; i < 5; i++){
+
+                printf("SquaredRoot of %d member of array %f\n", i+1, V[i]);
+
+        }
+
+        printf("\n");
+
+        leave_critical_section(1);
+
+        sleep(1);
+
+    }
+
+    return NULL;
+
+ 
+
+}
+
+ 
+
+ 
+
+int main()
+
+{
+
+    pthread_t thread_1, thread_2;
+
+    int ret1, ret2;
+
+ 
+
+    ret1 = pthread_create(&thread_1, NULL, Squared, NULL);
+
+    ret2 = pthread_create(&thread_2, NULL, SquaredRoot, NULL);
+
+ 
+
+ 
+
+    pthread_join(thread_1, NULL);
+
+    pthread_join(thread_2, NULL);
+
+ 
+
+    printf("Thread 1 vraća: %d\n", ret1);
+
+    printf("Thread 2 vraća: %d\n", ret2);
+
+    return 0;
+
+}
+
+
+
+
+
+
+
+
+
+Zadatak 4
+
+
+
+#include <stdio.h>
+
+#include <stdlib.h>
+
+#include <unistd.h>  
+
+#include <pthread.h>
+
+#include <math.h>
+
+ 
+
+float V[] = {1, 3, 5, 7, 9}; 
+
+int flags[2];
+
+int turn;
+
+ 
+
+void enter_critical_section (int i) { 
+
+    int j = 1 - i;
+
+    flags[i] = 1;
+
+    turn = j;
+
+    while (flags[j] != 0 && turn == j);
+
+}
+
+ 
+
+void leave_critical_section(int i) {
+
+    flags[i] = 0;
+
+}
+
+ 
+
+void *Squared(void *ptr){
+
+    while(1){
+
+        enter_critical_section (0);
+
+        for(int i = 0; i < 5; i++){
+
+            V[i] = V[i]*V[i];
+
+        }
+
+        for(int i = 0; i < 5; i++){
+
+            printf("Squared of %d. member of array %f\n", i+1, V[i]);;
+
+        }
+
+        printf("\n");
+
+        leave_critical_section(0);
+
+        sleep(1);
+
+    }
+
+    return NULL;
+
+}
+
+ 
+
+void *SquaredRoot(void *ptr){
+
+ 
+
+    while(1){
+
+        enter_critical_section (1);
+
+        for(int i = 0; i < 5; i++){
+
+            V[i] = sqrt(V[i]);
+
+        }
+
+        for(int i = 0; i < 5; i++){
+
+                printf("SquaredRoot of %d. member of array %f\n", i+1, V[i]);
+
+        }
+
+        printf("\n");
+
+        leave_critical_section(1);
+
+        sleep(1);
+
+    }
+
+    return NULL;
+
+ 
+
+}
+
+ 
+
+ 
+
+int main()
+
+{
+
+    pthread_t thread_1, thread_2;
+
+    int ret1, ret2;
+
+ 
+
+    ret1 = pthread_create(&thread_1, NULL, Squared, NULL);
+
+    ret2 = pthread_create(&thread_2, NULL, SquaredRoot, NULL);
+
+ 
+
+ 
+
+    pthread_join(thread_1, NULL);
+
+    pthread_join(thread_2, NULL);
+
+ 
+
+    printf("Thread 1 vraća: %d\n", ret1);
+
+    printf("Thread 2 vraća: %d\n", ret2);
+
+    return 0;
+
+}

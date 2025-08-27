@@ -1,0 +1,244 @@
+1.    Napišite program koji simulira First-Come, First-Served (FCFS) algoritam za raspoređivanje.
+
+2.    Zadan je sustav od 8 procesa s vremenima pojavljivanja: Tp1..8 = (0, 2, 3, 5, 7, 9, 12, 15), vremenima trajanja procesa: Tt1..8 = (2, 5, 3, 7, 4, 2, 3, 3) i prioritetima: PP1..8  = (1, 2, 1, 3, 2, 1, 3, 2), gdje je 1 najviša razina prvenstva, a 3 najniža. Primjenom PS algoritma skicirajte vremensku os zadanog sustava. Po pojedinim razinama se vrši SRTN razdioba.
+
+3.    Zadan je sustav od 8 procesa s vremenima pojavljivanja: Tp1..8 = (0, 2, 3, 5, 7, 9, 12, 15), vremenima trajanja procesa: Tt1..8 = (2, 5, 3, 7, 4, 2, 3, 3) i prioritetima: PP1..8  = (1, 2, 1, 3, 2, 1, 3, 2), gdje je 1 najviša razina prvenstva, a 3 najniža. Primjenom PS algoritma skicirajte vremensku os zadanog sustava. Po pojedinim razinama se vrši RR razdioba sa kvantom 2.
+
+4.    Za zadatke 2. i 3. odrediti prosječno zadržavanje poslova u sustavu i prosječan broj poslova u sustavu, uz pretpostavku da se procesi ponavljaju svakih 30 vremenskih jedinica.
+
+
+
+
+Zadatak 1
+
+
+
+student03@linux:~$ nano lv5zad1.c
+
+
+
+Kod:
+
+
+
+#include <stdio.h>
+
+#include <stdlib.h>
+
+ 
+
+int main()
+
+{
+
+        int n, bt[20], wt[20], tat[20], avwt = 0, avtat = 0, i, j;
+
+ 
+
+        printf("Enter total number of processes: ");
+
+        scanf("%d", &n);
+
+ 
+
+        printf("\nEnter process burst time:\n");
+
+        for(i = 0; i < n; i++)
+
+        {
+
+                printf("P[%d]: ", i+1);
+
+                scanf("%d", &bt[i]);
+
+        }
+
+ 
+
+        wt[0] = 0;
+
+ 
+
+        for(i = 1; i < n; i++)
+
+        {
+
+                wt[i] = 0;
+
+                for(j = 0; j < i; j++)
+
+                {
+
+                        wt[i] += bt[j];
+
+                }
+
+        }
+
+ 
+
+        printf("\nProcess\t\tBurst Time\tWaiting Time\tTurnaround Time");
+
+ 
+
+        for(i = 0; i < n; i++)
+
+        {
+
+                tat[i] = bt[i] + wt[i];
+
+                avwt += wt[i];
+
+                avtat += tat[i];
+
+                printf("\nP[%d]\t\t%d\t\t%d\t\t%d", i+1, bt[i], wt[i], tat[i]);
+
+        }
+
+ 
+
+        avwt /= i;
+
+        avtat /= i;
+
+ 
+
+        printf("\n\nAvg Waiting Time: %d", avwt);
+
+        printf("\nAvg Turnaround Time: %d\n", avtat);
+
+ 
+
+        return 0;
+
+}
+
+
+
+
+
+
+
+student03@linux:~$ gcc lv5zad1.c -o lv5zad1
+
+
+
+student03@linux:~$ ./lv5zad1
+
+Enter total number of processes: 5
+
+
+
+Enter process burst time:
+
+P[1]: 5
+
+P[2]: 3
+
+P[3]: 4
+
+P[4]: 2
+
+P[5]: 2
+
+
+
+Process         Burst Time      Waiting Time    Turnaround Time
+
+P[1]            5               0               5
+
+P[2]            3               5               8
+
+P[3]            4               8               12
+
+P[4]            2               12              14
+
+P[5]            2               14              16
+
+
+
+Avg Waiting Time: 7
+
+Avg Turnaround Time: 11
+
+
+
+
+
+
+
+Zadatak 2
+
+
+
+
+
+ Zadan je sustav od 8 procesa s vremenima pojavljivanja: Tp1..8 = (0, 2, 3, 5, 7, 9, 12, 15), vremenima trajanja procesa: 
+
+Tt1..8 = (2, 5, 3, 7, 4, 2, 3, 3) i prioritetima: PP1..8 = (1, 2, 1, 3, 2, 1, 3, 2), gdje je 1 najviša razina prvenstva, a 3 najniža. 
+
+Primjenom PS algoritma skicirajte vremensku os zadanog sustava. Po pojedinim razinama se vrši SRTN razdioba.
+
+
+
+
+
+| P1 | P1 | P2 | P3 | P3 | P3 | P2 | P2 | P2 | P6 | P6 | P2 | P5 | P5 | P5 | P5 | P8 | P8 | P8 | P7 | P7 | P7 | P4 | P4 | P4 | P4 | P4 | P4 | P4 |
+
+
+
+
+
+Zadatak 3
+
+
+
+Zadan je sustav od 8 procesa s vremenima pojavljivanja: Tp1..8 = (0, 2, 3, 5, 7, 9, 12, 15), vremenima trajanja procesa: 
+
+Tt1..8 = (2, 5, 3, 7, 4, 2, 3, 3) i prioritetima: PP1..8 = (1,2, 1, 3, 2, 1, 3, 2), gdje je 1 najviša razina prvenstva, a 3 najniža.
+
+Primjenom PS algoritma skicirajte vremensku os zadanog sustava. Po pojedinim razinama se vrši RR razdioba sa kvantom 2.
+
+
+
+| P1 | P1 | P2 | P2 | P3 | P3 | P3 | P2 | P2 | P6 | P6 | P2 | P5 | P5 | P5 | P5 | P8 | P8 | P8 | P7 | P7 | P7 | P4 | P4 | P4 | P4 | P4 | P4 | P4 |
+
+
+
+
+
+
+
+Zadatak 4
+
+
+
+Za zadatke 2. i 3. odrediti prosječno zadržavanje poslova u sustavu i prosječan broj poslova u sustavu, uz pretpostavku da se procesi
+
+ponavljaju svakih 30 vremenskih jedinica. 
+
+
+
+
+
+
+
+
+
+2
+
+
+
+T = 2+10+3+20+9+2+10+4 / 8 = 7.5
+
+N = 8/30 * 7.5 = 2
+
+ 
+
+3
+
+
+
+T = 2+14+3+24+8+2+14+4 / 8 = 8.875
+
+N = 8/30 * 8.875 = 2.37

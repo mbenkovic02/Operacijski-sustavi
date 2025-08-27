@@ -1,0 +1,206 @@
+Pristupiti poslužitelju linux.etfos.hr pomoću Putty SSH klijenta. Riješite sljedeće zadatke:
+
+1. Pomoću uređivača teksta po izboru (Vi, Nano, Joe), kreirati skriptu 'dat_info.sh' koja kao parametar prima naziv datoteke te ispisuje svojstva datoteke u dugom obliku (long; -l) te njen sadržaj. U prvi redak skripte nije potrebno navoditi ljusku za izvođenje. Pokrenuti skriptu te kopirati njen sadržaj i izlaz.
+
+2. Pomoću uređivača teksta po izboru (Vi, Nano, Joe) kreirati skriptu 'allowed_files.sh' koja ispisuje listu datoteka unutar trenutnog direktorija za koje prijavljeni korisnik ima pravo čitanja, pisanja i izvršavanja.
+
+3. Pomoću uređivača teksta po izboru (Vi, Nano, Joe) kreirati skriptu 'usporedba_stringova.sh' koja kao parametre prima dva stringa. Skripta treba usporediti duljine predanih stringova te ispisati koji je veći string i njegovu duljinu. U prvi redak skripte nije potrebno navoditi ljusku za izvođenje. Pokrenuti skriptu te kopirati njen sadržaj i izlaz.
+
+4. Pomoću uređivača teksta po izboru (Vi, Nano, Joe) kreirati skriptu 'datVSdir.sh' koja kao parametar prima string koji može predstavljati ime datoteke ili ime direktorija. Ako uneseni parametar predstavlja direktorij, skripta mora izlistati sve datoteke u direktoriju kojima je prvo slovo u imenu samoglasnik, a završavaju ekstenzijom '.txt'. Ako uneseni parametar predstavlja regularnu datoteku, skripta treba ispisati svaku riječ datoteke koja u sebi sadrži broj. U prvi redak skripte nije potrebno navoditi ljusku za izvođenje. Pokrenuti skriptu te kopirati njen sadržaj i izlaz.
+
+
+1. zadatak
+
+
+
+
+
+student52@linux:~$ nano dat_info.sh
+
+
+
+student52@linux:~$ ls -l dat_info.sh
+
+-rw-r--r-- 1 student52 stud 38 Nov 24 15:19 dat_info.sh
+
+
+
+student52@linux:~$ chmod 755 dat_info.sh
+
+
+
+student52@linux:~$ ls -l dat_info.sh
+
+-rwxr-xr-x 1 student52 stud 38 Nov 24 15:19 dat_info.sh
+
+
+
+student52@linux:~$ ./dat_info.sh
+
+-rwxr-xr-x 1 student52 stud 38 Nov 24 15:19 dat_info.sh
+
+./dat_info.sh: line 2: asdafaf: command not found
+
+./dat_info.sh: line 3: 3512531252: command not found
+
+
+
+
+
+2.zadatak
+
+Kreiranje:
+
+student52@linux:~$ nano allowed_files.sh
+
+
+
+U nano editoru pisemo:
+
+naredbu ls -l | grep -e "rwx"
+
+
+
+Promjena razine pristupa:
+
+student52@linux:~$ chmod 744 allowed_files.sh
+
+
+
+Ispis:
+
+student52@linux:~$ ./allowed_files.sh
+
+-rwxr--r-- 1 student52 stud   23 Nov 24 15:26 allowed_files.sh
+
+-rwxr-xr-x 1 student52 stud   82 Nov  8 12:39 beskonacni_program
+
+-rwxr-xr-x 1 student52 stud   38 Nov 24 15:19 dat_info.sh
+
+drwxr-xr-x 4 student52 stud 4096 Nov  8 12:39 dir1
+
+drwxr-xr-x 2 student52 stud 4096 Nov  8 12:39 dir2
+
+
+
+
+
+3.zadatak
+
+Kreiranje:
+
+student52@linux:~$ nano usporedba_stringova.sh
+
+
+
+Unutar nano:
+
+str1="Mato"
+
+str2="Benkovic"
+
+if [${#sr1} -gt ${#str2}]
+
+then
+
+echo "prvi string veći, duljina ${#str1}"
+
+else
+
+echo "drugi string je veći, duljina ${#str2}"
+
+fi
+
+
+
+Promjena razine pristupa:
+
+student52@linux:~$ chmod 755 usporedba_stringova.sh
+
+
+
+student52@linux:~$ ./usporedba_stringova.sh
+
+drugi string je veći, duljina 8
+
+
+
+
+
+
+
+4.zadatak
+
+
+
+nano datVSdir.sh
+
+
+
+
+
+Unutar nano:
+
+
+
+
+
+string="$1"
+
+file="$PWD/$string"
+
+if [ -d "$string" ]
+
+then
+
+find "$file" -name "[aeiou]*.txt"
+
+elif [ -f"$string" ]
+
+then
+
+text=$(cat "$file")
+
+for W in $text
+
+do
+
+if [[ "$W" == *[0-9]* ]]
+
+then
+
+echo "$W"
+
+fi
+
+done
+
+fi
+
+
+
+
+
+student52@linux:~$ chmod 755 datVSdir.sh
+
+
+
+
+
+student52@linux:~$ ./datVSdir.sh brojke.txt
+
+
+
+8
+
+12
+
+4
+
+22
+
+
+
+
+
+student52@linux:~$ ./datVSdir.sh dir2

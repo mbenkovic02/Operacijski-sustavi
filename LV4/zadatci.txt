@@ -1,0 +1,415 @@
+Pristupiti poslužitelju linux.etfos.hr pomoću Putty SSH klijenta. Sljedeće zadatke riješite koristeći uređivač teksta nano, sintaksu programskog jezika C i Bash ljusku operacijskog sustava Linux. Za kompajliranje programa napisanih u C jeziku koristite GCC kompajler koji je već instaliran na poslužitelju.  Za svaki zadatak kopirajte programski kod, naredbe ljuske i dobiveni izlaz u Zadaću. Ako je potrebno, napišite dodatno pojašnjenje Vašeg rješenja.
+
+1. Koristeći sustavski poziv fork() kreirajte program kako biste stvorili dječji proces i omogućili roditeljskom procesu da ispisuje „roditelj“, a djetetu da ispisuje „dijete“ na ekranu. Dodatno, oba procesa moraju ispisati svoj PID i PPID.
+2. Napišite program u kojem proces roditelj kvadrira parne brojeve, a proces dijete neparne brojeve nekog niza cijelih brojeva. Oba procesa ispisuju novi niz.
+3. Napišite program koji simulira procese Zombie i Orphan koristeći sustavske pozive fork(), sleep() i exit(). Zombie proces je proces dijete koji završava s radom prije svog roditelja. Orphan proces je proces dijete čiji je roditelj završio s radom prije njega.
+4. Koristeći sustavske pozive fork(), execv() i wait() napišite program koji pokreće naredbu Linux ljuske ls (putanja do izvršne datoteke je "/bin/ls") .
+5. U ljusci pokrenite naredbu sleep 1000 u pozadini. Pokrenite naredbu za izlistavanje svih podataka o pokrenutim procesima. Koji je PID a koji PPID procesa sleep 1000 koji ste upravo pokrenuli? Na koji ćete način odrediti koji je proces roditelj navedenog procesa (sleep 1000)?
+
+
+
+1. zadatak
+
+
+
+Naredba nano:
+
+student07@linux:~$ nano zad1.c
+
+
+
+
+
+
+
+Program unutar nano editora:
+
+
+
+#include<stdio.h>
+
+#include<sys/types.h>
+
+#include<unistd.h>
+
+pid_t getpid(void);
+
+pid_t getppid(void);
+
+
+
+int main()
+
+{
+
+        if(fork()==0){
+
+                printf("dijete");
+
+                printf("PID: %d\n", getpid());
+
+                printf("PPID: %d\n", getppid());}
+
+        else{
+
+                printf("roditelj\n");
+
+                printf("PID: %d\n", getpid());
+
+                printf("PPID: %d\n",  getppid());}
+
+}
+
+
+
+Kompajliranje:
+
+
+
+student07@linux:~$ gcc zad1.c -o zad1.
+
+
+
+Pokretanje:
+
+
+
+student07@linux:~$ ./zad1.
+
+roditelj
+
+PID: 14714
+
+PPID: 14062
+
+student07@linux:~$ dijetePID: 14715
+
+PPID: 1
+
+
+
+
+
+Zadatak 2
+
+
+
+Kreiranje:
+
+
+
+student07@linux:~$ nano zad2.c
+
+
+
+
+
+Sadržaj nano editora:
+
+
+
+#include<stdio.h>
+
+#include<unistd.h>
+
+#include<sys/wait.h>
+
+#include<sys/types.h>
+
+int main(){
+
+        if(fork()==0){
+
+                char* args[]={"ls", NULL};
+
+                execl("/bin/ls", "-l", NULL);
+
+        }
+
+        else
+
+        wait(NULL);
+
+return 0;
+
+}
+
+
+
+Kompajliranje:
+
+student07@linux:~$ gcc zad2.c -o zad2.
+
+
+
+Ispis:
+
+
+
+student07@linux:~$ ./zad2.
+
+a1.txt  beskonacni_program  b.txt  datoteka1.txt  dir1  dva   head_tail  linux1.txt  test.txt  zad1.c  zad2.c
+
+a.txt   brojke.txt          c.txt  datoteka2.txt  dir2  file  jedan      linux.txt   zad1.     zad2.
+
+
+
+Zadatak 3
+
+
+
+
+
+student07@linux:~$ nano zad3.c
+
+
+
+#include <stdio.h>
+
+#include <unistd.h>
+
+#include <stdlib.h>
+
+int main()
+
+{
+
+        int n, i;
+
+        int niz[5];
+
+        if(fork()==0)
+
+        {
+
+                do
+
+                {
+
+                        scanf("%d", &n);
+
+                }
+
+                while(n<1 || n>10000);
+
+                for(i=0;i<5;i++)
+
+                {
+
+                        niz[i]=n%10;
+
+                        n=n/10;
+
+                }
+
+                for(i=0;i<5;i++)
+
+                        printf("%d\n", niz[i]);
+
+        }
+
+        else
+
+                wait(NULL);}
+
+
+
+
+
+student07@linux:~$ gcc zad3.c -o zad3.
+
+student07@linux:~$ ./zad3.
+
+6969
+
+9
+
+6
+
+9
+
+6
+
+0
+
+
+
+Zadatak 5.
+
+
+
+student07@linux:~$ nano zad5z.c
+
+
+
+#include <stdlib.h>
+
+#include <sys/types.h>
+
+#include <unistd.h>
+
+#include <stdio.h>
+
+int main()
+
+{
+
+        pid_t child_pid = fork();
+
+        if (child_pid > 0)
+
+        {
+
+                printf("parent alive\n");
+
+                sleep(30);
+
+                printf("parent dead\n");
+
+        }
+
+        else
+
+        {
+
+                printf("kid alive\n");
+
+ 
+
+                printf("kid dead\n");
+
+                exit(0);
+
+        }
+
+ 
+
+        return 0;}
+
+
+
+student07@linux:~$ gcc zad5z.c -o zad5z.
+
+
+
+student07@linux:~$ ./zad5z.
+
+parent alive
+
+kid alive
+
+kid dead
+
+parent dead
+
+
+
+student07@linux:~$ nano zad5o.c
+
+
+
+
+
+#include<stdio.h>
+
+#include<sys/types.h>
+
+#include<unistd.h>
+
+#include<stdlib.h> 
+
+int main()
+
+{
+
+    int pid = fork();
+
+ 
+
+    if (pid > 0)
+
+{
+
+        printf("Parent alive\n");
+
+        printf("Parent dead\n");
+
+	exit(0);
+
+}
+
+ 
+
+ 
+
+    else if (pid == 0)
+
+    {
+
+        printf("Child alive\n");
+
+        sleep(30);
+
+        printf("Child dead\n");
+
+    }
+
+ 
+
+    return 0;
+
+}
+
+
+
+student07@linux:~$ gcc zad5o.c -o zad5o.
+
+
+
+student07@linux:~$ ./zad5o.
+
+Parent alive
+
+Parent dead
+
+Child alive
+
+Child dead
+
+
+
+
+
+Zadatak 6.
+
+
+
+
+
+
+
+student07@linux:~$ sleep 1000&
+
+[1] 16097
+
+student07@linux:~$ ps -l
+
+F S   UID   PID  PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
+
+0 S  7008 14062 14061  0  80   0 -  1668 wait   pts/18   00:00:00 bash
+
+0 S  7008 16097 14062  0  80   0 -   937 hrtime pts/18   00:00:00 sleep
+
+0 R  7008 16109 14062  0  80   0 -  1135 -      pts/18   00:00:00 ps
+
+student07@linux:~$ pstree $PPID
+
+sshd───bash─┬─pstree
+
+            └─sleep
+
+
+
+PID sleep 1000: 16097
+
+PPID sleep 1000:  14062

@@ -1,0 +1,341 @@
+Pristupiti poslužitelju linux.etfos.hr pomoću Putty SSH klijenta. Odgovorite na sljedeća pitanja:
+
+1. Na kojoj particiji se nalazi /home direktorij? Kolika je ukupna veličina tog direktorija?
+
+2. Pozicionirati se u vaš home (cd ~) direktorij. Izlistati sve retke datoteke head_tail počevši od 4. retka. Zatim izlistati zadnjih 6 redaka te datoteke.
+
+3. Iz datoteke head_tail izlistati sve retke koji ne sadrže broj 5. Prebrojati broj redaka u datoteci linux.txt.
+
+4. Koristeći metaznakove za pretraživanje datotečnog sustava, u home direktoriju pronađite sve tekstualne datoteke (završavaju na .txt) koje u svom imenu sadrže brojku 1 i obrišite ih. Zatim iz vašeg home direktorija premjestite sve datoteke koje u imenu sadrže riječ „da“ (ne uzimajući u obzir nastavak) u direktorij dir1. Izlistajte sadržaj direktorija sortiran po vremenu kreiranja tako da se najstarije datoteke prikažu prve. 
+
+5. Napravite simbolički link na direktorij dir2 u vašem home direktoriju. Izlistajte sadržaj home direktorija i pokušajte ući u novokreirani link. Zatim napravite još jedan simbolički link na isti direktorij te ponovno izlistajte sadržaj direktorija. Uklonite direktorij dir2 i provjerite što se dogodilo s kreiranim simboličkim linkovima.
+
+6. Napisati naredbu koja će promijeniti predefiniranu masku na način da će prilikom izrade novog direktorija njegove ovlasti biti 754. Nakon toga napisati naredbu kojom se izrađuje novi direktorij naziva test_maska. Napisati naredbu kojom provjeravate prava pristupa nad izrađenim direktorijem. Koja su to prava?
+
+7. Napišite chmod naredbu u oktalnom i simboličkom obliku za dodjelu sljedećih prava:
+
+a. -rw-r-x-w
+
+b. drwx--xrw
+
+Prethodno postavljena prava su 422 za datoteku i 741 za direktorij.
+
+8. Kreirajte arhivu proizvoljnog naziva od datoteka jedan i dva. Komprimirajte arhivu te ju zatim raspakirajte u direktorij dir2.
+
+
+Zadatak 1
+
+
+
+student06@linux:~$ df /home
+
+Filesystem     1K-blocks    Used Available Use% Mounted on
+
+/dev/sda1       49334064 4352788  42452152  10% /
+
+
+
+
+
+/home se nalazi u /dev/sdal i njegova veličina je 49334064 KB
+
+
+
+Zadatak 2
+
+
+
+student06@linux:~$ tail -13 head_tail
+
+3. red
+
+4. red
+
+5. red
+
+6. red
+
+7. red
+
+8. red
+
+9. red
+
+10. red
+
+11. red
+
+12. red
+
+13. red
+
+14. red
+
+15. red
+
+
+
+
+
+student06@linux:~$ tail -5 head_tail
+
+11. red
+
+12. red
+
+13. red
+
+14. red
+
+15. red
+
+
+
+
+
+student06@linux:~$ grep -v "3" head_tail
+
+1. red
+
+2. red
+
+4. red
+
+5. red
+
+6. red
+
+7. red
+
+8. red
+
+9. red
+
+10. red
+
+11. red
+
+12. red
+
+14. red
+
+15. red
+
+
+
+student06@linux:~$ wc linux.txt
+
+  43  455 2819 linux.txt
+
+ima 43 retka
+
+
+
+
+
+Zadatak 3
+
+
+
+student06@linux:~$ ls *[1].txt
+
+a1.txt  datoteka1.txt  linux1.txt
+
+
+
+student06@linux:~$ rm *[1].txt
+
+
+
+student06@linux:~$ mv *da* dir1
+
+
+
+
+
+student06@linux:~$ cd dir1
+
+student06@linux:~/dir1$ ls -ltcr
+
+total 28
+
+-rw-r--r-- 1 student06 stud    0 Nov  8 12:39 file1.txt
+
+drwxr-xr-x 2 student06 stud 4096 Nov  8 12:39 dir12
+
+drwxr-xr-x 2 student06 stud 4096 Nov  8 12:39 dir11
+
+-rw-r--r-- 1 student06 stud   14 Nov 11 16:07 jedan
+
+-rwxr-xr-x 1 student06 stud  188 Nov 11 16:07 datVSdir.sh
+
+-rw-r--r-- 1 student06 stud   63 Nov 11 16:07 datoteka2.txt
+
+-rwxr-xr-x 1 student06 stud    9 Nov 11 16:07 dat_info.sh
+
+-rw-r--r-- 1 student06 stud   73 Nov 11 16:07 da_info.sh
+
+
+
+
+
+Zadatak 4
+
+Naredba za pronalazak trazenih datoteka:
+
+
+
+student06@linux:~$ find -type f -size +20
+
+./file/SlikaTelop.jpg
+
+./file/SlikaTelop.gif
+
+
+
+Naredba za premještanje:
+
+
+
+student06@linux:~$ find -type f -size +20 -exec mv {} moj_dir \;
+
+
+
+
+
+Zadatak 5
+
+
+
+student06@linux:~$ grep -n 'Linux' linux.txt
+
+1:Linux is an operating system that was initially created as a hobby by a
+
+6:version 1.0 of the Linux Kernel was released. The kernel, at the heart
+
+7:of all Linux systems, is developed and released under the GNU General
+
+9:is this kernel that forms the base around which a Linux operating system
+
+12:their own versions of operating systems based on the Linux kernel. More
+
+13:information on the kernel can be found at our sister site, LinuxHQ and
+
+14:at the official Linux Kernel Archives. The current full-featured version
+
+17:Apart from the fact that it's freely distributed, Linux's functionality,
+
+20:and other giants of the computing world have embraced Linux and support
+
+22:Linux is being adopted worldwide as a server platform primarily. Its use
+
+28:Throughout most of the 1990's, tech pundits, largely unaware of Linux's
+
+33:a few, there are now a wide range of applications that run on Linux and
+
+35:Those curious to see the capabilities of Linux can download a live CD
+
+39:drive. Those choosing to continue using Linux can find a variety of
+
+40:versions or "distributions" of Linux that are easy to install, configure
+
+
+
+
+
+
+
+student06@linux:~$ grep -n '[0-9]' linux.txt
+
+5:1991 when he released version 0.02 and worked steadily until 1994 when
+
+6:version 1.0 of the Linux Kernel was released. The kernel, at the heart
+
+15:is 2.6 (released December 2003) and development continues.
+
+28:Throughout most of the 1990's, tech pundits, largely unaware of Linux's
+
+
+
+
+
+
+
+Zadatak 6
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Zadatak 7 
+
+
+
+student06@linux:~$ umask 0032
+
+
+
+student06@linux:~$ mkdir test_maska
+
+
+
+student06@linux:~$ ls -ld test_maska
+
+drwxr--r-x 2 student06 stud 4096 Nov 11 16:25 test_maska
+
+
+
+Zadatak 8 
+
+
+
+a)oktalni
+
+student06@linux:~$ chmod 652 linux.txt
+
+
+
+
+
+
+
+b)oktalni
+
+student06@linux:~$ chmod 716 linux.txt
+
+
+
+
+
+Zadatak 9
+
+student06@linux:~$ tar -czvf arhiva.tgz
+
+jedan 
+
+dva
+
+jedan
+
+dva
+

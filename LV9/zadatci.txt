@@ -1,0 +1,514 @@
+Sljedeće zadatke riješite koristeći razvojno okruženje Visual Studio, a programe kreirajte kao Console Application projekte za programski jezik C++. Koristite sintaksu programskog jezika C i biblioteke Win32 API-ja. Za svaki zadatak kopirajte programski kod, naredbe ljuske i dobiveni izlaz u Zadaću. Ako je potrebno, napišite dodatno pojašnjenje Vašeg rješenja.
+
+1. Napišite program koji izlistava sve datoteke u radnom direktoriju. Za pretraživanje direktorija možete koristiti funkcije FindFirstFile i FindNextFile.
+
+2. Napišite program koji kreira proces pomoću sustavskih poziva iz biblioteke Win32. Proces pokreće Vaš program po volji instaliran na radnom operacijskom sustavu (npr. Paint, Word, …). Ukratko objasnite programski kod i korištene strukture podataka.
+
+3. Koristeći biblioteke Win32 API-ja napravite program koji kreira i pokreće 3 neovisne niti: jednu nit za ispis najvećeg elementa polja, drugu za ispis najmanjeg elementa polja i treću za ispis cijelog polja. Polje inicijalizirajte kao globalnu varijablu.
+
+
+
+
+--------Zadatak 1---------
+
+
+
+#include <iostream>
+
+#include <Windows.h>
+
+#include <tchar.h>
+
+using namespace std;
+
+ 
+
+int _tmain(int argc, _TCHAR* argv[])
+
+{
+
+    WIN32_FIND_DATA findFileData;
+
+    HANDLE hFind = INVALID_HANDLE_VALUE;
+
+    DWORD dwError = 0;
+
+ 
+
+    hFind = FindFirstFile(L"C:\\users\\student\\downloads\\*", &findFileData);
+
+    if (hFind == INVALID_HANDLE_VALUE)
+
+    {
+
+        _tprintf(_T("FindFirstFile failed (%d)\n"), GetLastError());
+
+        return dwError;
+
+    }
+
+ 
+
+    do
+
+    {
+
+        if (!(findFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+
+        {
+
+            _tprintf(_T("%s\n"), findFileData.cFileName);
+
+        }
+
+    } while (FindNextFile(hFind, &findFileData) != 0);
+
+ 
+
+    dwError = GetLastError();
+
+    if (dwError != ERROR_NO_MORE_FILES)
+
+    {
+
+        _tprintf(_T("FindNextFile failed (%d)\n"), dwError);
+
+    }
+
+ 
+
+    FindClose(hFind);
+
+    return dwError;
+
+}
+
+
+
+-------------Ispis:
+
+
+
+1.-3.-i-4.-zadatak.txt
+
+1.-Predlo?ak-Plan-projekta.rtf
+
+1712728938747623-Java-LV-sve.zip
+
+2.-zadatak.txt
+
+9746-14870-1-PB.pdf
+
+aifj_lv2.zip
+
+AIFJ_LV5_IJ.docx
+
+AiSP lv3 MB.txt
+
+apache-jmeter-5.4.3.zip
+
+Automati_LV4.docx
+
+Basprim-Ljubas-3.jpg
+
+Baze_LV5_predlozak_1.zip
+
+Baze_LV5_predlozak_2 (1).zip
+
+Baze_LV5_predlozak_2.zip
+
+blender-3.3.1-windows-x64.zip
+
+chromedriver_win32.zip
+
+desktop.ini
+
+Dokumentacija_Meteoroloska_stanica_Mendelski_Pavicic (1).docx
+
+dotnet-sdk-6.0.402-win-x64.exe
+
+ezyzip.zip
+
+index (1).php
+
+index (2).php
+
+index (3).php
+
+index.php
+
+JFLAP7.1.jar
+
+jpgc-webdriver-4.7.2.zip
+
+Laboratorijske.zip
+
+LINQPad7.zip
+
+Luka_Petkovic.txt
+
+lv1Stankovic.txt
+
+LV2 - Zadatak 1.zip
+
+LV2-20221114T153242Z-001.zip
+
+LV3.pdf
+
+LV4 - Zadatak1.zip
+
+lv4.txt
+
+main.c
+
+Mateo_Tokic_LV2 (1).docx
+
+Mateo_Tokic_LV2.docx
+
+MPG data for various automobiles.csv
+
+mtcars.csv
+
+ormwa_lv6 (1).pdf
+
+ormwa_lv6 (2).pdf
+
+ormwa_lv6 (3).pdf
+
+ormwa_lv6-1.pdf
+
+ormwa_lv6.pdf
+
+ormwa_lv6_english.pdf
+
+orwma_lv5 (1).pdf
+
+orwma_lv5 (2).pdf
+
+orwma_lv5 (3).pdf
+
+orwma_lv5 (4).pdf
+
+orwma_lv5 (5).pdf
+
+orwma_lv5.pdf
+
+orwma_lv5_english.pdf
+
+orwma_lv7 (1).pdf
+
+orwma_lv7.pdf
+
+orwma_lv8 (1).pdf
+
+orwma_lv8 (2).pdf
+
+orwma_lv8-1.pdf
+
+orwma_lv8.pdf
+
+putty.exe
+
+received_599030788664024.webp
+
+received_688005979580315.webp
+
+RedisInsight-v2-win-installer.exe
+
+RRS Lubuntu.rar
+
+RUAP-LV4.xlsx
+
+Sapfile1.arff
+
+toaz.info-programiranje-1-pr_357bd1d49016da67d06e62c1aaf07e41.pdf
+
+train_stopper.zip
+
+university.data
+
+university.names
+
+Vjezba 2 - Blok dijagram pouzdanosti_novi.pdf
+
+Vjezba 3 - FMEA FTA.pdf
+
+VSCodeSetup-x64-1.72.2.exe
+
+wp11484003.webp
+
+Zad2 (1).zip
+
+Zad2.zip
+
+Zadatak_2a.jff
+
+Zadatak_2b.jff
+
+Zadatak_3.jff
+
+Zadatak_4.jff
+
+
+
+-----------Zadatak 2------------
+
+
+
+#include<Windows.h>
+
+#include<stdio.h>
+
+void main()
+
+{
+
+	//Local Variable
+
+	HANDLE hProcess;
+
+	HANDLE hThread;
+
+	STARTUPINFO si;
+
+	PROCESS_INFORMATION pi;
+
+	DWORD dwProcessID;
+
+	DWORD dwThreadID;
+
+	BOOL bProcess;
+
+	//Fills block of structure memory with zero
+
+	ZeroMemory(&si, sizeof(si));
+
+	ZeroMemory(&pi, sizeof(pi));
+
+	//STEP-1 Create Process Function
+
+	bProcess = CreateProcess(
+
+		L"C:\\Windows\\system32\\mspaint.exe",//App Name
+
+		NULL,//Command Line
+
+		NULL,//Not Inheritable Process Handle
+
+		NULL,//Not Inheritable Thread Handle
+
+		FALSE,//Handle Inheritance FALSE
+
+		0, //No Creation Flag
+
+		NULL,// Parent's Environment Block
+
+		NULL,//Parent's Process Directory
+
+		&si,//STARTUPINFO Structure
+
+		&pi);//PROCESS_INFORMATION Structure
+
+		 //STEP-2 Check Process has created or not.
+
+	if (bProcess == FALSE)
+
+	{
+
+		printf("Kreiranje procesa nije uspjelo\n");
+
+		printf("Error -%d", GetLastError());
+
+		return;
+
+	}
+
+	printf("Kreiranje procesa je uspjelo\n");
+
+	//STEP-3 Print Process ID and Thread ID
+
+	printf("Process ID - %d\n", pi.dwProcessId);
+
+	printf("Thread ID - %d\n", pi.dwThreadId);
+
+	printf("Process ID - %d\n", GetProcessId(pi.hProcess));
+
+	printf("Thread ID - %d\n", GetThreadId(pi.hThread));
+
+	//STEP-4 Wait until child process Exit
+
+	WaitForSingleObject(pi.hProcess, INFINITE);
+
+	//STEP-5 Close the open Handle for Process and its Primary Thread
+
+	CloseHandle(pi.hThread);
+
+	CloseHandle(pi.hProcess);
+
+	system("PAUSE");
+
+	return;
+
+}
+
+
+
+-----------------Ispis:
+
+
+
+Kreiranje procesa je uspjelo
+
+Process ID - 16224
+
+Thread ID - 18520
+
+Process ID - 16224
+
+Thread ID - 18520
+
+
+
+
+
+------------------Zadatak 3----------------------
+
+
+
+#include<Windows.h>
+
+#include<stdio.h>
+
+
+
+int polje[] = { 1, 6, 2002, 69, 420, 314, 25, 18, 8, 6 };
+
+
+
+DWORD WINAPI IspisPolja(LPVOID lpParam) {
+
+	int i;
+
+	for (i = 0; i < 10; i++)
+
+	{
+
+		printf("%d ", polje[i]);
+
+	}
+
+	printf("\n");
+
+	return 0;
+
+}
+
+
+
+DWORD WINAPI Max(LPVOID lpParam) {
+
+	int i;
+
+	DWORD max = polje[0];
+
+	for (i = 0; i < 10; i++)
+
+	{
+
+		if (polje[i] > max)
+
+			max = polje[i];
+
+	}
+
+	printf("%d\n", max);
+
+	return max;
+
+}
+
+
+
+DWORD WINAPI Min(LPVOID lpParam) {
+
+	int i;
+
+	DWORD min = polje[0];
+
+	for (i = 0; i < 10; i++)
+
+	{
+
+		if (polje[i] < min)
+
+			min = polje[i];
+
+	}
+
+	printf("%d\n", min);
+
+	return min;
+
+}
+
+
+
+int main()
+
+{
+
+	HANDLE hThread1;
+
+	HANDLE hThread2;
+
+	HANDLE hThread3;
+
+
+
+	DWORD ThreadID1;
+
+	DWORD ThreadID2;
+
+	DWORD ThreadID3;
+
+
+
+	hThread1 = CreateThread(NULL, 0, IspisPolja, (void*)&polje, 0, &ThreadID1);
+
+	Sleep(1);
+
+
+
+	hThread2 = CreateThread(NULL, 0, Max, (void*)&polje, 0, &ThreadID2);
+
+	Sleep(1);
+
+	hThread3 = CreateThread(NULL, 0, Min, (void*)&polje, 0, &ThreadID3);
+
+	CloseHandle(hThread1);
+
+	CloseHandle(hThread2);
+
+	CloseHandle(hThread3);
+
+	system("PAUSE");
+
+
+
+	return 0;
+
+}
+
+
+
+
+
+------------Ispis:
+
+
+
+1 6 2002 69 420 314 25 18 8 6
+
+2002
+
+1
